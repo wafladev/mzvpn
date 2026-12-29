@@ -6,8 +6,8 @@ Fork [FoxyVPN](https://github.com/Vauth/FoxyVPN) on Rust for desktop platforms.
 
 | OS | Status |
 |---|---|
-| Linux | Made(old code) |
-| Windows | Made (new code) |
+| Linux | Made |
+| Windows | Made |
 | macOS | Considered (a separate adaptation may be required) |
 | android | In development |
 
