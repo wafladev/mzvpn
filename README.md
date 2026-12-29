@@ -1,19 +1,20 @@
 # mzvpn
 
-Форк [FoxyVPN](https://github.com/Vauth/FoxyVPN) на Rust для десктопных платформ.
+Fork [FoxyVPN](https://github.com/Vauth/FoxyVPN) on Rust for desktop platforms.
 
-## Платформы
+## Platforms
 
-| ОС | Статус |
+| OS | Status |
 |---|---|
-| Linux | Сделано |
-| Windows | Запланировано |
-| macOS | Рассматривается (может потребоваться отдельная адаптация) |
+| Linux | Made(old code) |
+| Windows | Made (new code) |
+| macOS | Considered (a separate adaptation may be required) |
+| android | In development |
 
-## Об оригинале
+## About the original
 
-mzvpn FoxyVPN основан на Mozilla VPN — бесплатном VPN-сервисе с лимитом 50 ГБ трафика в месяц. Квота обновляется ежемесячно.
+mzvpn FoxyVPN is based on Mozilla VPN – a free VPN service with a limit of 50 GB of traffic per month. The quota is updated monthly.
 
-## Статус
+## Status
 
-🚧 В разработке. Подробности будут позже.
+🚧 In development. Details will be later.
