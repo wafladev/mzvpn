@@ -8,6 +8,7 @@ use crate::settings::Settings;
 use crate::tray::{self, TrayEvent};
 use crate::win95::{self, Icon};
 use eframe::egui::{self, pos2, vec2, Align2, Color32, Frame, Margin, RichText};
+#[cfg(windows)]
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 use std::sync::Arc;
 use std::time::Duration;
@@ -210,13 +211,13 @@ impl Win95VpnApp {
                 let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), egui::Sense::hover());
                 win95::draw_icon(ui.painter(), r, Icon::Computer, true);
                 ui.add_space(1.0);
+                let footer_hint = if cfg!(windows) {
+                    "windows 95 vpn stays in the system tray while it is connected."
+                } else {
+                    "windows 95 vpn runs as a regular desktop window on linux; closing it quits the app."
+                };
                 ui.add(
-                    egui::Label::new(
-                        RichText::new("windows 95 vpn stays in the system tray while it is connected.")
-                            .small()
-                            .color(win95::SHADOW),
-                    )
-                    .wrap(),
+                    egui::Label::new(RichText::new(footer_hint).small().color(win95::SHADOW)).wrap(),
                 );
             });
         });
@@ -428,13 +429,14 @@ impl Win95VpnApp {
                     let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), egui::Sense::hover());
                     win95::draw_icon(ui.painter(), r, Icon::Info, true);
                     ui.add_space(1.0);
+                    let admin_hint = if cfg!(windows) {
+                        "tun mode will ask for administrator rights."
+                    } else {
+                        "tun mode needs root rights; start with sudo or use proxy-only mode."
+                    };
                     ui.add(
-                        egui::Label::new(
-                            RichText::new("tun mode will ask for administrator rights.")
-                                .small()
-                                .color(win95::SHADOW),
-                        )
-                        .wrap(),
+                        egui::Label::new(RichText::new(admin_hint).small().color(win95::SHADOW))
+                            .wrap(),
                     );
                 });
             }
@@ -780,15 +782,13 @@ impl Win95VpnApp {
                 let (r, _) = ui.allocate_exact_size(vec2(16.0, 16.0), egui::Sense::hover());
                 win95::draw_icon(ui.painter(), r, Icon::Info, true);
                 ui.add_space(1.0);
+                let tun_hint = if cfg!(windows) {
+                    "tun mode needs administrator rights; the app will restart with a uac prompt."
+                } else {
+                    "tun mode needs root rights; start windows 95 vpn with sudo or turn on proxy-only mode."
+                };
                 ui.add(
-                    egui::Label::new(
-                        RichText::new(
-                            "tun mode needs administrator rights; the app will restart with a uac prompt.",
-                        )
-                        .small()
-                        .color(win95::SHADOW),
-                    )
-                    .wrap(),
+                    egui::Label::new(RichText::new(tun_hint).small().color(win95::SHADOW)).wrap(),
                 );
             });
         }
@@ -864,10 +864,13 @@ impl eframe::App for Win95VpnApp {
         if ctx.input(|i| i.viewport().close_requested()) {
             if quit {
                 self.quitting = true;
-            } else {
+            } else if self.tray.is_some() {
                 // Keep running in the tray instead of exiting.
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
                 ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+            } else {
+                // No tray icon (Linux): closing the window quits the app.
+                self.quitting = true;
             }
         }
         if tray::quit_requested() && !self.quitting {
@@ -878,11 +881,14 @@ impl eframe::App for Win95VpnApp {
         let state = self.core.snapshot();
 
         if let Some(tray) = &self.tray {
+            #[cfg(windows)]
             if let Ok(handle) = frame.window_handle() {
                 if let RawWindowHandle::Win32(win) = handle.as_raw() {
                     tray.attach_main(win.hwnd.get());
                 }
             }
+            #[cfg(not(windows))]
+            let _ = frame;
             for event in tray.poll() {
                 match event {
                     TrayEvent::Show => show_window(ctx),

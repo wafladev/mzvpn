@@ -182,8 +182,18 @@ pub fn data_dir_from_args(args: &[String]) -> PathBuf {
             return PathBuf::from(value);
         }
     }
+    #[cfg(windows)]
     let base = std::env::var_os("APPDATA")
         .map(PathBuf::from)
+        .unwrap_or_else(|| PathBuf::from("."));
+    #[cfg(not(windows))]
+    let base = std::env::var_os("XDG_DATA_HOME")
+        .map(PathBuf::from)
+        .filter(|path| path.is_absolute())
+        .or_else(|| {
+            std::env::var_os("HOME")
+                .map(|home| PathBuf::from(home).join(".local").join("share"))
+        })
         .unwrap_or_else(|| PathBuf::from("."));
     base.join("windows95vpn")
 }

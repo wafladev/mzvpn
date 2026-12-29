@@ -553,8 +553,11 @@ impl AppCore {
                     });
                 }
                 Err(err) => {
-                    self.state.lock().unwrap().error =
-                        format!("TUN mode needs administrator rights: {err}");
+                    #[cfg(windows)]
+                    let message = format!("TUN mode needs administrator rights: {err}");
+                    #[cfg(not(windows))]
+                    let message = format!("TUN mode needs root rights: {err}");
+                    self.state.lock().unwrap().error = message;
                 }
             }
             return;

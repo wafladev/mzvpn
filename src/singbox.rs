@@ -11,6 +11,11 @@ const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 #[cfg(windows)]
 const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
 
+#[cfg(windows)]
+const SING_BOX_BIN: &str = "sing-box.exe";
+#[cfg(not(windows))]
+const SING_BOX_BIN: &str = "sing-box";
+
 #[derive(Debug, Clone, Default, PartialEq, Serialize)]
 pub struct Traffic {
     pub up_total: i64,
@@ -76,17 +81,19 @@ impl SingBox {
         }
         if let Ok(exe) = std::env::current_exe() {
             if let Some(dir) = exe.parent() {
-                candidates.push(dir.join("sing-box.exe"));
+                candidates.push(dir.join(SING_BOX_BIN));
             }
         }
-        candidates.push(self.dir.join("sing-box.exe"));
-        candidates.push(PathBuf::from("sing-box.exe"));
+        candidates.push(self.dir.join(SING_BOX_BIN));
+        candidates.push(PathBuf::from(SING_BOX_BIN));
         for c in candidates {
             if c.is_file() {
                 return Ok(c);
             }
         }
-        Err("sing-box.exe was not found; place it next to the windows 95 vpn executable".into())
+        Err(format!(
+            "{SING_BOX_BIN} was not found; place it next to the windows 95 vpn executable"
+        ))
     }
 
     pub fn running(&self) -> bool {
@@ -134,8 +141,11 @@ impl SingBox {
                     }
                     match attempt {
                         0 => {
-                            sink("tunnel: resetting the Wintun driver".into());
-                            crate::win::reset_wintun_driver();
+                            #[cfg(windows)]
+                            {
+                                sink("tunnel: resetting the Wintun driver".into());
+                                crate::win::reset_wintun_driver();
+                            }
                         }
                         1 => {
                             let name = "windows95vpn2";
@@ -315,7 +325,8 @@ impl SingBox {
         };
         if let Some(mut child) = child {
             let mut graceful = false;
-            #[cfg(windows)]
+            // Windows stops the child with Ctrl+Break (shared hidden console);
+            // Linux sends SIGTERM. Both let the tunnel remove its adapter.
             if let Some(pid) = pid {
                 graceful = crate::win::send_ctrl_break(pid);
             }
@@ -326,13 +337,13 @@ impl SingBox {
                     .is_ok();
             }
             if !exited {
+                #[cfg(windows)]
                 if let Some(pid) = pid {
                     let mut cmd = Command::new("taskkill");
                     cmd.args(["/PID", &pid.to_string(), "/T", "/F"])
                         .stdin(std::process::Stdio::null())
                         .stdout(std::process::Stdio::null())
                         .stderr(std::process::Stdio::null());
-                    #[cfg(windows)]
                     cmd.creation_flags(CREATE_NO_WINDOW);
                     let _ = cmd.status().await;
                 }
