@@ -2,7 +2,8 @@
 name = "windows95vpn"
 version = "1.0.0"
 edition = "2021"
-description = "windows 95 vpn client with a classic Windows 95 style interface"
+description = "Desktop VPN client with a classic Windows 95 interface, based on FoxyVPN and using sing-box"
+repository = "https://github.com/wafladev/mzvpn"
 license = "MIT"
 
 [[bin]]
