@@ -1,8 +1,135 @@
-# windows 95 vpn (mzvpn)
+<p align="center">
+  <img src="docs/logo.svg" alt="Windows logo" width="150">
+</p>
 
-`windows 95 vpn` is a desktop VPN client for Windows and Linux with a classic Windows 95 interface. It connects to Mozilla VPN (Firefox VPN) servers through a Firefox Account. The project is a Rust fork of [FoxyVPN](https://github.com/Vauth/FoxyVPN).
+<h1 align="center">windows 95 vpn (mzvpn)</h1>
 
-The project is not affiliated with Mozilla. A Firefox Account is required. The free Mozilla VPN plan includes 50 GB of traffic per month, renewed monthly.
+<p align="center">
+  <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-2021-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow?style=flat-square" alt="MIT License"></a>
+  <img src="https://img.shields.io/badge/Windows-x64-0078D6?style=flat-square&logo=windows&logoColor=white" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Linux-x64-FCC624?style=flat-square&logo=linux&logoColor=black" alt="Linux x64">
+  <a href="https://github.com/wafladev/mzvpn/actions/workflows/linux.yml"><img src="https://img.shields.io/github/actions/workflow/status/wafladev/mzvpn/linux.yml?branch=main&style=flat-square&logo=githubactions&logoColor=white&label=GitHub%20Actions" alt="GitHub Actions"></a>
+</p>
+
+`windows 95 vpn` is a desktop VPN client for Windows and Linux with a classic Windows 95 interface. It is written in Rust, uses egui for the interface and the sing-box tunnel core, and connects to Mozilla VPN (Firefox VPN) servers through a Firefox Account over HTTP/2 or HTTP/3.
+
+The project is a Rust fork of [FoxyVPN](https://github.com/Vauth/FoxyVPN) and is not affiliated with Mozilla. A Firefox Account is required; the free Mozilla VPN plan includes 50 GB of traffic per month, renewed monthly.
+
+## Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/main.png" alt="Main window with the sign-in screen" width="360">
+  &nbsp;&nbsp;&nbsp;
+  <img src="docs/screenshots/signin.png" alt="Embedded Firefox Accounts sign-in window" width="360">
+</p>
+
+<p align="center">Main window and embedded Firefox Accounts sign-in window (Linux build).</p>
+
+## Features
+
+- Classic Windows 95 interface: custom title bar, bevelled controls, property-sheet tabs (general, settings, log), pixel icons.
+- TUN mode and proxy-only mode.
+- Server selection by country and city, plus a recommended location.
+- HTTP/1.1, HTTP/2 and HTTP/3 outbound protocol selection.
+- uTLS fingerprints for HTTP/1.1 and HTTP/2: Firefox, Chrome, Safari, iOS, Edge or randomized.
+- DNS-over-HTTPS with system, Google, Cloudflare, Quad9 or custom providers.
+- Optional TLS fragmentation (record, packet or combined), custom edge address and custom SNI.
+- Upstream SOCKS5 or HTTP proxy support.
+- Traffic counters, latency, exit IP and country, remaining quota display.
+- Automatic proxy pass renewal and tunnel health checks.
+- Windows: system tray icon (show window, connect or disconnect, quit); closing the window keeps the app in the tray.
+- Linux: native build for X11 and Wayland; closing the window quits the app.
+
+## Download
+
+Prebuilt packages are published on the [Releases](https://github.com/wafladev/mzvpn/releases) page. Version 1.0.0 provides:
+
+| Asset | Description |
+|---|---|
+| `windows95vpn-windows-x64.zip` | Windows x64 package: `windows95vpn.exe`, `sing-box.exe`, `wintun.dll`, `WebView2Loader.dll`, `windows95vpn.ico`, `readme.txt`, `LICENSE` |
+| `windows95vpn.exe` | Standalone Windows executable; requires the other files from the Windows package in the same folder |
+| `windows95vpn-linux-x64.tar.gz` | Linux x64 package: `windows95vpn`, `sing-box`, `windows95vpn.ico`, `readme.txt`, `LICENSE` |
+| `windows95vpn-linux-x64` | Standalone Linux binary; `sing-box` must be placed in the same folder |
+
+## Supported platforms
+
+| OS | Status | Notes |
+|---|---|---|
+| Windows (x64) | Supported | TUN mode requests administrator rights through UAC |
+| Linux (x64) | Supported | Built on Ubuntu 22.04; TUN mode requires root; no tray icon |
+| macOS | Not supported | A separate port would be required |
+
+Version 1.0.0 supports Windows x64 and Linux x64.
+
+## Installation & Usage
+
+### Windows
+
+1. Download `windows95vpn-windows-x64.zip` and extract all files into one folder.
+2. Run `windows95vpn.exe`. The Microsoft Edge WebView2 Runtime is required for the built-in sign-in window; it is preinstalled on Windows 10 and Windows 11 with Microsoft Edge.
+3. Sign in with the Firefox Account used for Mozilla VPN.
+4. Select a location and press connect. TUN mode requests administrator rights and restarts the app with a UAC prompt; proxy-only mode works without administrator rights.
+5. While the app is running it stays in the system tray: the tray menu can show the window, connect or disconnect, and quit.
+
+### Linux
+
+Requirements: x86_64 desktop with X11 or Wayland, glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+, Fedora 36+). Runtime libraries for Debian and Ubuntu:
+
+```sh
+sudo apt install libgtk-3-0 libwebkit2gtk-4.1-0 libxkbcommon-x11-0 \
+  libxcursor1 libxrandr2 libxi6 libx11-xcb1 libssl3
+```
+
+On Ubuntu 24.04 and newer the OpenSSL package is called `libssl3t64`. On Fedora install `gtk3`, `webkit2gtk4.1`, `libxkbcommon-x11`, `libXcursor`, `libXrandr`, `libXi` and `openssl-libs`; on Arch Linux install `gtk3`, `webkit2gtk-4.1`, `libxkbcommon-x11`, `libxcursor`, `libxrandr`, `libxi` and `openssl`.
+
+```sh
+tar -xzf windows95vpn-linux-x64.tar.gz
+cd windows95vpn-linux-x64
+./windows95vpn
+```
+
+- Proxy-only mode works as a regular user.
+- TUN mode routes all system traffic through the tunnel and requires root rights: `sudo ./windows95vpn`.
+- There is no system tray icon on Linux; closing the window quits the app.
+- The sign-in window uses GTK 3 and WebKitGTK 4.1; external links open in the default browser with `xdg-open`.
+
+### Usage
+
+1. Start the app.
+2. Sign in with a Firefox Account (email and password, or the built-in sign-in window).
+3. Select a location on the general tab.
+4. Press connect.
+
+### Command-line options
+
+| Option | Description |
+|---|---|
+| `--data-dir <path>` | Use a custom data directory |
+| `--auto-connect` | Connect automatically after startup |
+| `--browser-login` | Open the embedded sign-in window on startup |
+| `--selftest` | Run built-in self-tests and exit |
+
+### Environment variables
+
+- `FOXY_SINGBOX`: path to the `sing-box` executable.
+- `FOXY_WEBLOGIN_SELFTEST=1`: test hook for the sign-in window.
+
+### Data directory
+
+- Windows: `%APPDATA%\windows95vpn`
+- Linux: `$XDG_DATA_HOME/windows95vpn` or `~/.local/share/windows95vpn`
+
+| File | Purpose |
+|---|---|
+| `settings.json` | Application settings |
+| `auth.json` | Stored Firefox Account tokens |
+| `selection.json` | Selected country, city and server |
+| `serverlist.json` | Cached server list |
+| `foxy_config.json` | Cached remote configuration |
+| `singbox-config.json` | Generated sing-box configuration |
+| `bearer-token.txt` | Current proxy pass used by sing-box |
+| `windows95vpn.log` | Application log |
 
 ## How it works
 
@@ -35,56 +162,6 @@ The project is not affiliated with Mozilla. A Firefox Account is required. The f
 | Linux integration | GTK 3, WebKitGTK 4.1, `xdg-open`, XDG data directories |
 | External services | Firefox Accounts, Mozilla Guardian, Mozilla Remote Settings, Cloudflare trace, gstatic latency probe |
 
-## Features
-
-- Classic Windows 95 interface: custom title bar, bevelled controls, property-sheet tabs (general, settings, log), pixel icons.
-- TUN mode and proxy-only mode.
-- Server selection by country and city, plus a recommended location.
-- HTTP/1.1, HTTP/2 and HTTP/3 outbound protocol selection.
-- uTLS fingerprints for HTTP/1.1 and HTTP/2: Firefox, Chrome, Safari, iOS, Edge or randomized.
-- DNS-over-HTTPS with system, Google, Cloudflare, Quad9 or custom providers.
-- Optional TLS fragmentation (record, packet or combined), custom edge address and custom SNI.
-- Upstream SOCKS5 or HTTP proxy support.
-- Traffic counters, latency, exit IP and country, remaining quota display.
-- Automatic proxy pass renewal and tunnel health checks.
-- Windows: system tray icon (show window, connect or disconnect, quit); closing the window keeps the app in the tray.
-- Linux: native build for X11 and Wayland; closing the window quits the app.
-
-## Platforms
-
-| OS | Status | Notes |
-|---|---|---|
-| Windows (x64) | Supported | TUN mode requests administrator rights through UAC |
-| Linux (x64) | Supported | Built on Ubuntu 22.04; TUN mode requires root; no tray icon |
-| macOS | Not supported | A separate port would be required |
-
-## Download
-
-Prebuilt packages are published on the [Releases](https://github.com/wafladev/mzvpn/releases) page. Version 1.0.0 provides:
-
-- `windows95vpn-windows-x64.zip`: Windows x64 package with `windows95vpn.exe`, `sing-box.exe`, `wintun.dll`, `WebView2Loader.dll`, `windows95vpn.ico`, `readme.txt` and `LICENSE`.
-- `windows95vpn.exe`: standalone Windows executable. It needs `sing-box.exe`, `wintun.dll` and `WebView2Loader.dll` from the Windows package in the same folder.
-- `windows95vpn-linux-x64.tar.gz`: Linux x64 package with `windows95vpn`, `sing-box`, `windows95vpn.ico`, `readme.txt` and `LICENSE`.
-- `windows95vpn-linux-x64`: standalone Linux binary. `sing-box` must be placed in the same folder.
-
-## Requirements
-
-Windows:
-
-- Windows 10 or Windows 11 (x64).
-- Microsoft Edge WebView2 Runtime for the built-in sign-in window.
-- All files from `windows95vpn-windows-x64.zip` in one folder.
-- Administrator rights for TUN mode; proxy-only mode works as a regular user.
-
-Linux:
-
-- glibc 2.35 or newer (built on Ubuntu 22.04).
-- GTK 3, WebKitGTK 4.1, libxkbcommon-x11, libxcursor, libxrandr, libxi, libX11-xcb and OpenSSL 3 runtime libraries.
-- `sing-box` next to the `windows95vpn` binary.
-- Root rights for TUN mode; proxy-only mode works as a regular user.
-
-Both platforms: a Firefox Account and an internet connection.
-
 ## Build from source
 
 ```sh
@@ -102,45 +179,6 @@ sudo apt-get install -y pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev libssl-dev
 ```
 
 The GitHub Actions workflow in `.github/workflows/linux.yml` builds the Linux release binary and runs smoke tests of the main window and the sign-in window under Xvfb.
-
-## Usage
-
-1. Start the app.
-2. Sign in with a Firefox Account (email and password, or the built-in sign-in window).
-3. Select a location on the general tab.
-4. Press connect. In TUN mode the app restarts with elevated rights if needed.
-
-Command-line options:
-
-| Option | Description |
-|---|---|
-| `--data-dir <path>` | Use a custom data directory |
-| `--auto-connect` | Connect automatically after startup |
-| `--browser-login` | Open the embedded sign-in window on startup |
-| `--selftest` | Run built-in self-tests and exit |
-
-Environment variables:
-
-- `FOXY_SINGBOX`: path to the `sing-box` executable.
-- `FOXY_WEBLOGIN_SELFTEST=1`: test hook for the sign-in window.
-
-## Data directory
-
-- Windows: `%APPDATA%\windows95vpn`
-- Linux: `$XDG_DATA_HOME/windows95vpn` or `~/.local/share/windows95vpn`
-
-Main files:
-
-| File | Purpose |
-|---|---|
-| `settings.json` | Application settings |
-| `auth.json` | Stored Firefox Account tokens |
-| `selection.json` | Selected country, city and server |
-| `serverlist.json` | Cached server list |
-| `foxy_config.json` | Cached remote configuration |
-| `singbox-config.json` | Generated sing-box configuration |
-| `bearer-token.txt` | Current proxy pass used by sing-box |
-| `windows95vpn.log` | Application log |
 
 ## Project structure
 
@@ -160,15 +198,12 @@ Main files:
 | `src/tray/` | Windows system tray icon |
 | `src/win/` | Elevation, hidden console and process helpers |
 | `src/selftest.rs` | Built-in self-tests |
+| `docs/` | README assets: logo and screenshots |
 
-## Credits and license
+## Credits & License
 
 - Based on [FoxyVPN](https://github.com/Vauth/FoxyVPN) by Vauth.
 - Remote configuration: [Vauth/FoxyConfig](https://github.com/Vauth/FoxyConfig).
 - Tunnel core: [sing-box](https://github.com/SagerNet/sing-box), distributed under its own license.
 - The project is licensed under the MIT License; see [LICENSE](LICENSE).
 - Mozilla, Firefox, Firefox Accounts and Mozilla VPN are trademarks of the Mozilla Foundation. This project is not affiliated with or endorsed by Mozilla.
-
-## Status
-
-Version 1.0.0 supports Windows x64 and Linux x64. macOS is not supported.
