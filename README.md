@@ -21,10 +21,10 @@ The project is a Rust fork of [FoxyVPN](https://github.com/Vauth/FoxyVPN) and is
 <p align="center">
   <img src="docs/screenshots/main.png" alt="Main window with the sign-in screen" width="360">
   &nbsp;&nbsp;&nbsp;
-  <img src="docs/screenshots/signin.png" alt="Embedded Firefox Accounts sign-in window" width="360">
+  <img src="docs/screenshots/connected.png" alt="Connected main window" width="360">
 </p>
 
-<p align="center">Main window and embedded Firefox Accounts sign-in window (Linux build).</p>
+<p align="center">Sign-in screen (Linux build) and connected main window (Windows build).</p>
 
 ## Features
 
